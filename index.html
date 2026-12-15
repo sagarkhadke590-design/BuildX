@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuildX</title>
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+    <header class="sidebar">
+        <h1 class="logo"> X </h1>
+
+        <nav>
+            <ul>
+                <li>
+                    <a href="#home">Home</a>
+                </li>
+                <li>
+                    <a href="#explore"> Explore</a>
+                </li>
+                <li>
+                    <a href="#notifications">Notifications</a>
+                </li>
+                <li>
+                    <a href="#grok">Grok</a>
+                </li>
+                <li>
+                    <a href="#bookmarks">Bookmarks</a>
+                </li>
+                <li>
+                    <a href="#profile">Profile</a>
+                </li>
+            </ul>
+        </nav>
+        <button class="post-btn">Post</button>
+        <div class="user-info">
+            <div class="avatar">S</div>
+            <div class="user-details">
+                <p class="name">Sagar Khadke</p>
+                <p class="username">@sagar_khadke_77</p>
+            </div>
+        </div>
+    </header>
+    <main id="home" class="feed">
+        <div class="feed-tabs">
+            <button class="tab active">For You</button>
+            <button class="tab">Following</button>
+        </div>
+        <section class="composer">
+            <div class="avatar">S</div>
+            <div class="composer-content">
+                <textarea id="post-input" placeholder="What's happening?" maxlength="280"></textarea>
+                <div class="composer-actions">
+                    <span id="char-count">0/280</span>
+                    <button id="submit-post" class="submit-btn" disabled> Post</button>
+                </div>
+            </div>
+        </section>
+        <section class="posts">
+            <article class="post">
+                <div class="avatar">S</div>
+                <div class="post-content">
+                    <div class="post-header">
+                        <span class="name">Sagar Khadke</span>
+                        <span class="username">@sagar_khadke_77</span>
+                        <span class="post-time">2h</span>
+                    </div>
+                    <p class="post-text">Hello Everyone !!
+                        ........................................................................................................................................................................................................................................................................................................................................................................
+                        Today I started to do my software devlepoment Task
+                        #BuildX
+                    </p>
+                    <div class="post-actions">
+                        <button class="reply-btn">Reply</button>
+                        <button class="repost-btn">Repost</button>
+                        <button class="like-btn"> Like </button>
+                        <span class="view-count">120 views</span>
+                        <button class="bookmark-btn">Bookmark</button>
+                    </div>
+                </div>
+            </article>
+        </section>
+    </main>
+    <aside class="right-sidebar">
+        <div class="search-box">
+            <input type="search" id="search-input" placeholder="Search" aria-label="Search">
+
+        </div>
+        <section class="news">
+            <h2>Today's News</h2>
+            <div class="news-items">
+                <h3>News Headline</h3>
+                <span class="news-meta">2h ago</span>
+            </div>
+            <div class="news-items">
+                <h3>News Headline</h3>
+                <span class="news-meta">2h ago</span>
+            </div>
+            <div class="news-items">
+                <h3>News Headline</h3>
+                <span class="news-meta">2h ago</span>
+            </div>
+
+        </section>
+        <section class="trends">
+            <h2>What's happening?</h2>
+            <div class="trend-items">
+                <span class="trend-category">Technology</span>
+                <h3>#WebDevelopment</h3>
+                <span class="trend-count">12k posts</span>
+            </div>
+            <div class="trend-items">
+                <span class="trend-category">Tasks</span>
+                <h3>#BuildX</h3>
+                <span class="trend-count">12k posts</span>
+            </div>
+            <div class="trend-items">
+                <span class="trend-category">Colleges</span>
+                <h3>#IITGuwahati</h3>
+                <span class="trend-count">12k posts</span>
+            </div>
+        </section>
+    </aside>
+    <nav class="mobile-nav" aria-label="mobile navigation">
+        <a href="#home" class="active">Home</a>
+        <a href="#explore"> Explore</a>
+        <a href="#notifications">Notifications</a>
+        <a href="#profile">Profile</a>
+    </nav>
+    <script src="script.js"></script>
+</body>
+
+</html>
