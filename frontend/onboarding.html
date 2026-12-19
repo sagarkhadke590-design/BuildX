@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onboarding</title>
+    <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+    <main class="auth-container">
+        <div class="auth-card">
+            <h1>X</h1>
+            <h2>Complete Your Profile</h2>
+            <form id="onboarding-form">
+                <label for="onboarding-name">Full name</label>
+                <input required type="text" id="onboarding-name">
+                <label for="onboarding-username">Username</label>
+                <input required type="text" id="onboarding-username">
+                <label for="onboarding-bio">Bio</label>
+                <textarea id="onboarding-bio"></textarea>
+                <h3>Suggested Accounts</h3>
+                <div id="suggested-users"></div>
+                <button type="submit">Continue</button>
+            
+            </form>
+        </div>
+        <script src="auth.js"></script>
+    </main>
+</body>
+</html>

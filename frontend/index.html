@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuildX</title>
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+    <header class="sidebar">
+        <h1 class="logo"> X </h1>
+
+        <nav>
+            <ul>
+                <li>
+                    <a id="home-link" href="#home">Home</a>
+                </li>
+                <li>
+                    <a id="explore-link" href="#explore"> Explore</a>
+                </li>
+                <li>
+                    <a id="notifications-link" href="#notifications">Notifications</a>
+                </li>
+
+                <li>
+                    <a href="#grok">Grok</a>
+                </li>
+                <li>
+                    <a id="bookmark-link" href="#bookmarks">Bookmarks</a>
+                </li>
+                <li>
+                    <a id="profile-link" href="#profile">Profile</a>
+                </li>
+            </ul>
+        </nav>
+        <button class="post-btn">Post</button>
+        <div class="user-info">
+            <div class="avatar">S</div>
+            <div class="user-details">
+                <p class="name">Sagar Khadke</p>
+                <p class="username">@sagar_khadke_77</p>
+            </div>
+            <button id="logout-btn">Logout</button>
+        </div>
+    </header>
+    <main id="home" class="feed">
+        <section id="home-page">
+            <div class="feed-tabs">
+                <button id="for-you-tab" class="tab active">For You</button>
+                <button id="following-tab" class="tab">Following</button>
+            </div>
+            <section class="composer">
+                <div class="avatar">S</div>
+                <div class="composer-content">
+                    <textarea id="post-input" placeholder="What's happening?" maxlength="280"></textarea>
+                    <div class="composer-actions">
+                        <span id="char-count">0/280</span>
+                        <button id="submit-post" class="submit-btn" disabled> Post</button>
+                    </div>
+                </div>
+            </section>
+            <section class="posts"> </section>
+        </section>
+
+        <!-- profile page -->
+        <section id="profile-page" hidden>
+
+            <!-- profile header -->
+            <div class="profile-header">
+                <button id="back-btn">Back</button>
+                <div class="profile-title">
+                    <h2>Sagar Khadke</h2>
+                    <span>0 posts</span>
+                </div>
+            </div>
+
+
+            <!-- profile banner  -->
+            <div class="profile-banner"></div>
+
+            <!-- profile info  -->
+            <div class="profile-info">
+                <div class="profile-actions">
+                    <div class="profile-avatar"> S </div>
+                    <button id="edit-profile-btn">Edit Profile</button>
+                    <button id="profile-follow-btn" class="follow-btn" hidden>Follow</button>
+                </div>
+
+                <div class="profile-details">
+                    <h2 id="profile-name">Sagar Khadke</h2>
+                    <p id="profile-username">@sagar_khadke_77</p>
+                    <p id="profile-bio"> B.Tech Student at IIT Guwahati</p>
+                    <p id="profile-joined"> Joined December 2026</p>
+                </div>
+                <div class="profile-stats">
+                    <span><strong id="following-count">0</strong> Following</span>
+                    <span><strong id="followers-count">0</strong> Followers</span>
+                </div>
+            </div>
+
+
+            <!-- profile tabs  -->
+            <div class="profile-tabs">
+                <button id="profile-posts-tab" class="tab active">Posts</button>
+                <button id="profile-replies-tab" class="tab">Replies</button>
+                <button id="profile-likes-tab" class="tab">Likes</button>
+            </div>
+
+
+            <!-- profile-feed -->
+            <section id="profile-feed">
+
+            </section>
+            <section id="edit-profile-section" hidden>
+                <h2>Edit Profile</h2>
+                <label for="edit-name">Name</label>
+                <input id="edit-name" type="text" placeholder="edit name">
+                <label for="edit-bio">Bio</label>
+                <textarea name="bio" id="edit-bio"></textarea>
+                <button id="save-profile-btn">Save</button>
+                <button id="cancel-profile-btn">Cancel</button>
+            </section>
+        </section>
+
+        <!-- for explorepage -->
+        <section id="explore-page" hidden>
+            <h2>Explore</h2>
+            <input type="search" id="explore-search" placeholder="Search BuildX">
+            <div id="search-users"></div>
+            <section id="search-posts"></section>
+        </section>
+
+        <!-- for Notifications -->
+
+        <section id="notifications-page" hidden>
+            <h2>Notifications</h2>
+            <div id="notifications-list"></div>
+        </section>
+
+
+    </main>
+    <aside class="right-sidebar">
+        <div class="search-box">
+            <input type="search" id="search-input" placeholder="Search" aria-label="Search">
+
+        </div>
+        <section class="news">
+            <h2>Today's News</h2>
+            <div class="news-items">
+                <h3>News Headline</h3>
+                <span class="news-meta">2h ago</span>
+            </div>
+            <div class="news-items">
+                <h3>News Headline</h3>
+                <span class="news-meta">2h ago</span>
+            </div>
+            <div class="news-items">
+                <h3>News Headline</h3>
+                <span class="news-meta">2h ago</span>
+            </div>
+
+        </section>
+        <section class="trends">
+            <h2>What's happening?</h2>
+            <div class="trend-items">
+                <span class="trend-category">Technology</span>
+                <h3>#WebDevelopment</h3>
+                <span class="trend-count">12k posts</span>
+            </div>
+            <div class="trend-items">
+                <span class="trend-category">Tasks</span>
+                <h3>#BuildX</h3>
+                <span class="trend-count">12k posts</span>
+            </div>
+            <div class="trend-items">
+                <span class="trend-category">Colleges</span>
+                <h3>#IITGuwahati</h3>
+                <span class="trend-count">12k posts</span>
+            </div>
+        </section>
+    </aside>
+    <nav class="mobile-nav" aria-label="mobile navigation">
+        <a href="#home" class="active">Home</a>
+        <a href="#explore"> Explore</a>
+        <a href="#notifications">Notifications</a>
+        <a href="#profile">Profile</a>
+    </nav>
+    <script src="script.js"></script>
+</body>
+
+</html>

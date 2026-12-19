@@ -1,0 +1,1190 @@
+// some important Global varibles
+let currentUsername = "";
+const maxCharacters = 280;
+let currenPage = "home";
+let following = []
+
+
+// some important id
+const postInput = document.getElementById("post-input");
+const charCount = document.getElementById("char-count");
+const submitPost = document.getElementById("submit-post")
+const homeSection = document.getElementById("home-page")
+
+// these for profile button of side bar
+const profileSection = document.getElementById("profile-page")
+const profileLink = document.getElementById("profile-link")
+const backBtn = document.getElementById("back-btn")
+const profileFeed = document.getElementById("profile-feed")
+const profilePostsTab = document.getElementById("profile-posts-tab")
+const profileLikeTab = document.getElementById("profile-likes-tab")
+const profileReplyTab = document.getElementById("profile-replies-tab")
+// to edit profile
+const editProfileBtn = document.getElementById("edit-profile-btn")
+const editProfileSection = document.getElementById("edit-profile-section")
+const editName = document.getElementById("edit-name")
+const editBio = document.getElementById("edit-bio")
+const saveProfileBtn = document.getElementById("save-profile-btn")
+const cancelBtn = document.getElementById("cancel-profile-btn")
+const profileFollowBtn = document.getElementById("profile-follow-btn")
+
+// these for explore section of sidebar
+const exploreLink = document.getElementById("explore-link")
+const exploreSection = document.getElementById("explore-page")
+const exploreSearch = document.getElementById("explore-search")
+const searchUsers = document.getElementById("search-users")
+const searchPosts = document.getElementById("search-posts")
+
+// for notifications
+const notificationsLink = document.getElementById("notifications-link");
+const notificationsSection = document.getElementById("notifications-page");
+const notificationsList = document.getElementById("notifications-list");
+exploreLink.addEventListener("click", function () {
+    homeSection.hidden = true;
+    profileSection.hidden = true;
+    notificationsSection.hidden = true;
+    exploreSection.hidden = false;
+
+    currenPage = "explore";
+    exploreSearch.focus();
+});
+
+exploreSearch.addEventListener("input", function () {
+    const query = exploreSearch.value.trim().toLowerCase();
+    if (query.length === 0) {
+        searchUsers.innerHTML = ""
+        searchPosts.innerHTML = ""
+        return;
+    }
+    const filteredUsers = users.filter(function (user) {
+        return user.name.toLowerCase().includes(query) ||
+            user.username.toLowerCase().includes(query);
+
+    })
+
+
+    const filterPosts = posts.filter(function (post) {
+        return post.text.toLowerCase().includes(query)
+    })
+    console.log(filteredUsers);
+    console.log(filterPosts);
+    searchUsers.innerHTML = ""
+    searchPosts.innerHTML = ""
+
+    if (filteredUsers.length === 0 && filterPosts.length === 0) {
+        searchUsers.textContent = "No users or posts found.";
+        return;
+    }
+
+    filterPosts.forEach(function (item) {
+        renderPost(item, false, searchPosts)
+    })
+    filteredUsers.forEach(function (item) {
+        const searchuser = document.createElement("div")
+        searchuser.className = "search-user"
+
+        const useravatar = document.createElement("div")
+        useravatar.className = "avatar"
+        useravatar.textContent = item.name[0].toUpperCase()
+        const searchUserInfo = document.createElement("div")
+        searchUserInfo.className = "search-user-info"
+        const searchname = document.createElement("span")
+        searchname.className = ("name")
+        searchname.textContent = item.name
+        const searchusername = document.createElement("span")
+        searchusername.className = ("username")
+        searchusername.textContent = "@" + item.username
+        searchUserInfo.append(searchname, searchusername)
+        searchuser.append(useravatar, searchUserInfo)
+        searchUsers.append(searchuser)
+
+        searchuser.addEventListener("click", function () {
+            selectedUser = item
+            exploreSection.hidden = true
+            profileSection.hidden = false
+            notificationsSection.hidden = true;
+            currenPage = "profile"
+            renderProfile()
+        })
+    })
+})
+
+
+notificationsLink.addEventListener("click", function () {
+    currenPage = "notifications";
+
+    homeSection.hidden = true;
+    profileSection.hidden = true;
+    exploreSection.hidden = true;
+    notificationsSection.hidden = false;
+
+    renderNotifications();
+});
+
+
+editProfileBtn.addEventListener("click", function () {
+    editProfileSection.hidden = false;
+    editName.value = currentUser.name
+    editBio.value = currentUser.bio
+    editName.focus()
+})
+
+cancelBtn.addEventListener("click", function () {
+    editProfileSection.hidden = true;
+})
+
+saveProfileBtn.addEventListener("click", function () {
+    const newName = editName.value.trim()
+    const newBio = editBio.value.trim()
+    if (newName.length === 0) {
+        return;
+    } else {
+        currentUser.name = newName
+        currentUser.bio = newBio
+        renderProfile()
+        editProfileSection.hidden = true;
+    }
+})
+let currentUser = {
+    id: 1,
+    name: "Sagar Khadke",
+    username: currentUsername,
+    bio: "B.Tech Student at IIT Guwahati",
+    joined: "December 2026",
+    followers: []
+}
+
+let users = []
+let selectedUser = currentUser
+let notifications = [
+    {
+        id: 1,
+        username: "rahul",
+        type: "like",
+        message: "liked your post",
+        createdAt: new Date()
+    },
+    {
+        id: 2,
+        username: "aman",
+        type: "follow",
+        message: "follow you",
+        createdAt: new Date()
+    },
+    {
+        id: 3,
+        username: "tushar",
+        type: "reply",
+        message: "replied your post",
+        createdAt: new Date()
+    }
+]
+
+function renderNotifications() {
+    notificationsList.innerHTML = "";
+
+    if (notifications.length === 0) {
+        notificationsList.textContent = "No notifications yet.";
+        return;
+    }
+
+    notifications.forEach(function (item) {
+        const notification = document.createElement("div");
+        notification.className = "notification";
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = item.username[0].toUpperCase();
+
+        const content = document.createElement("div");
+        content.className = "notification-content";
+
+        const username = document.createElement("strong");
+        username.textContent = "@" + item.username;
+
+        const message = document.createElement("span");
+        message.textContent = " " + item.message;
+
+        const time = document.createElement("p");
+        time.className = "notification-time";
+        time.textContent = item.createdAt.toLocaleTimeString();
+
+        content.append(username, message, time);
+        notification.append(avatar, content);
+        notificationsList.append(notification);
+    });
+}
+
+function renderProfile() {
+    const profileName = document.getElementById("profile-name")
+    profileName.textContent = selectedUser.name
+
+    const profileUsername = document.getElementById("profile-username")
+    profileUsername.textContent = "@" + selectedUser.username
+
+    const profileBio = document.getElementById("profile-bio")
+    profileBio.textContent = selectedUser.bio
+
+    const profileJoined = document.getElementById("profile-joined")
+    profileJoined.textContent = "Joined " + selectedUser.joined
+
+    const profileAvatar = document.querySelector(".profile-avatar")
+    profileAvatar.textContent = selectedUser.name[0].toUpperCase()
+
+    const followingCount = document.getElementById("following-count")
+    followingCount.textContent = selectedUser.following.length;
+
+    const followersCount = document.getElementById("followers-count")
+    followersCount.textContent = selectedUser.followers.length
+
+    const headerName = document.querySelector(".profile-title h2")
+    headerName.textContent = selectedUser.name
+
+    const userInfoName = document.querySelector(".user-info .name")
+    userInfoName.textContent = currentUser.name
+
+    const userInfoAvatar = document.querySelector(".user-info .avatar")
+    userInfoAvatar.textContent = currentUser.name[0].toUpperCase()
+
+    const composeAvatarr = document.querySelector(".composer .avatar")
+    composeAvatarr.textContent = currentUser.name[0].toUpperCase()
+
+
+    editProfileBtn.hidden = selectedUser.username !== currentUser.username;
+    profileFollowBtn.hidden = selectedUser.username === currentUser.username;
+
+    if (following.includes(selectedUser.id)) {
+        profileFollowBtn.textContent = "following"
+        profileFollowBtn.classList.add("clicked")
+        profileFollowBtn.classList.remove("unclicked")
+    }
+    else {
+        profileFollowBtn.textContent = "follow"
+        profileFollowBtn.classList.add("unclicked")
+        profileFollowBtn.classList.remove("clicked")
+    }
+
+
+
+    if (profileLikeTab.classList.contains("active")) {
+        renderProfileLikes()
+    }
+    else if (profilePostsTab.classList.contains("active")) {
+        renderProfilePosts()
+    }
+    else {
+        renderProfileReplies()
+    }
+}
+profileFollowBtn.addEventListener("click", async function (event) {
+    event.stopPropagation()
+    const data = await toggleFollow(selectedUser.id);
+
+    if (!data) {
+        return
+    }
+    renderProfile()
+})
+
+// profile pe jo user ne jo post post kii unhe dikhane ke liyee...
+function renderProfilePosts() {
+    const userPosts = posts.filter(function (post) {
+        return post.username === selectedUser.username
+    })
+    const userTotalPosts = document.querySelector(".profile-title span")
+    userTotalPosts.textContent = userPosts.length + " posts"
+
+    profileFeed.innerHTML = ""
+    userPosts.forEach(function (items) {
+        renderPost(items, false, profileFeed)
+    })
+}
+
+profilePostsTab.addEventListener("click", function () {
+    profilePostsTab.classList.add("active")
+    profileLikeTab.classList.remove("active")
+    profileReplyTab.classList.remove("active")
+
+    renderProfilePosts()
+})
+
+// user ne jo post like ki unhe dikhane ke liye
+function renderProfileLikes() {
+    const likedPost = posts.filter(function (post) {
+        return post.isLiked;
+    })
+    if (likedPost.length > 0) {
+        profileFeed.innerHTML = ""
+        likedPost.forEach(function (items) {
+            renderPost(items, false, profileFeed)
+        })
+    }
+    else {
+        profileFeed.textContent = "You haven't liked any Posts yet "
+    }
+}
+
+profileLikeTab.addEventListener("click", function () {
+    profilePostsTab.classList.remove("active")
+    profileLikeTab.classList.add("active")
+    profileReplyTab.classList.remove("active")
+    renderProfileLikes()
+})
+// user ne jo post replies ki unhe dikhane ke liye
+function renderProfileReplies() {
+    const repliedPost = posts.filter(function (post) {
+        return post.replies.some(function (reply) {
+            return reply.username === selectedUser.username;
+        });
+    })
+    if (repliedPost.length > 0) {
+        profileFeed.innerHTML = ""
+        repliedPost.forEach(function (items) {
+            renderPost(items, false, profileFeed)
+        })
+    }
+    else {
+        profileFeed.textContent = "You haven't replied any Posts yet "
+    }
+}
+
+profileReplyTab.addEventListener("click", function () {
+    profilePostsTab.classList.remove("active")
+    profileLikeTab.classList.remove("active")
+    profileReplyTab.classList.add("active")
+    renderProfileReplies()
+})
+
+
+
+// profile page ko open krne ke liye clik function 
+profileLink.addEventListener("click", function () {
+    selectedUser = currentUser;
+    currenPage = "profile"
+    homeSection.hidden = true;   // Hide
+    profileSection.hidden = false;  // Show
+    exploreSection.hidden = true
+    notificationsSection.hidden = true;
+    renderProfile()
+})
+
+// back btun se vapas jaane ke loye click fuction 
+function backtohome() {
+    currenPage = "home"
+    homeSection.hidden = false;   // for to show homesection 
+    profileSection.hidden = true;  //for to hude profile page
+    exploreSection.hidden = true
+    notificationsSection.hidden = true;
+}
+
+backBtn.addEventListener("click", function () {
+    backtohome()
+})
+
+
+
+const forYouTab = document.getElementById("for-you-tab")
+const followingTab = document.getElementById("following-tab")
+
+
+const postBtn = document.querySelector(".post-btn")
+
+postBtn.addEventListener("click", function () {
+    postInput.focus();
+})
+
+
+postInput.addEventListener("input", function () {
+
+    const currentLength = postInput.value.length
+    charCount.textContent = currentLength + "/" + maxCharacters;
+
+    if (postInput.value.trim().length == 0) {
+        submitPost.disabled = true;
+    }
+    else {
+        submitPost.disabled = false;
+    }
+
+
+    if (currentLength == maxCharacters) {
+        charCount.style.color = "red";
+    }
+    else if (currentLength >= 200) {
+        charCount.style.color = "orange";
+    }
+    else {
+        charCount.style.color = "grey";
+    }
+});
+
+// array for saving text 
+let posts = [];
+
+
+// for showing posts of which peole we follow
+
+function renderFollowingFeed() {
+    const followingPosts = posts.filter(function (post) {
+        return following.includes(post.userId);
+    })
+
+    if (followingPosts.length > 0) {
+
+        postsContainer.innerHTML = ""
+        followingPosts.forEach(function (items) {
+            renderPost(items)
+        })
+    }
+    else if (following.length === 0) {
+        postsContainer.textContent = "You aren't following anyone yet. "
+    }
+    else {
+        postsContainer.textContent = "No posts from people you follow yet. "
+    }
+}
+
+
+followingTab.addEventListener("click", function () {
+    currenPage = "home";
+    followingTab.classList.add("active")
+    forYouTab.classList.remove("active")
+    renderFollowingFeed()
+})
+
+
+// for you tab 
+forYouTab.addEventListener("click", function () {
+    currenPage = "home";
+    followingTab.classList.remove("active")
+    forYouTab.classList.add("active")
+    postsContainer.innerHTML = ""
+    posts.forEach(function (items) {
+        renderPost(items)
+    })
+})
+
+
+
+const postsContainer = document.querySelector(".posts")
+// for rendering new post on website
+function renderPost(post, isNew, container = postsContainer) {
+    const article = document.createElement("article");
+    article.className = "post";
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    if (post.username === currentUser.username) {
+
+        avatar.textContent = currentUser.name[0].toUpperCase();
+    }
+    else {
+        avatar.textContent = post.name[0].toUpperCase()
+    }
+    const postContent = document.createElement("div")
+    postContent.className = "post-content"
+
+
+    //header
+    const postHeader = document.createElement("div")
+    postHeader.className = "post-header"
+    const authorname = document.createElement("span")
+    authorname.className = "name"
+    if (post.username === currentUser.username) {
+
+        authorname.textContent = currentUser.name;
+    }
+    else {
+        authorname.textContent = post.name
+    }
+    const username = document.createElement("span")
+    username.className = "username"
+    username.textContent = "@" + post.username;
+    const postTime = document.createElement("span")
+    postTime.className = "post-time"
+    postTime.textContent = post.createdAt.toLocaleTimeString();
+
+    authorname.addEventListener("click", function (event) {
+        event.stopPropagation()
+        selectedUser = users.find(function (item) {
+            return item.username === post.username;
+        })
+        console.log(selectedUser);
+
+        if (selectedUser) {
+            currenPage = "profile";
+            homeSection.hidden = true;
+            profileSection.hidden = false;
+            notificationsSection.hidden = true;
+            renderProfile();
+        }
+    })
+
+    postHeader.append(authorname, username, postTime)
+
+    // for follow and following 
+    if (post.username !== currentUsername) {
+        const followbtn = document.createElement("button")
+        followbtn.className = "follow-btn"
+        if (following.includes(post.userId)) {
+            followbtn.textContent = "Following"
+            followbtn.classList.add("clicked")
+
+
+        } else {
+            followbtn.textContent = "Follow"
+            followbtn.classList.add("unclicked")
+        }
+
+
+        postHeader.appendChild(followbtn)
+
+        followbtn.addEventListener("click", async function (event) {
+            event.stopPropagation()
+            const data = await toggleFollow(post.userId);
+            if (!data) {
+                return
+            }
+            if (data.isFollowing) {
+                followbtn.textContent = "Following"
+                followbtn.classList.add("clicked")
+                followbtn.classList.remove("unclicked")
+            }
+            else {
+                followbtn.textContent = "Follow"
+                followbtn.classList.remove("clicked")
+                followbtn.classList.add("unclicked")
+                if (followingTab.classList.contains("active")) {
+                    renderFollowingFeed()
+                }
+            }
+        })
+
+    }
+
+    // text
+    const postText = document.createElement("p")
+    postText.className = "post-text"
+    postText.textContent = post.text;
+
+    // post actions
+    const postActions = document.createElement("div")
+    postActions.className = "post-actions"
+
+    // Reply buttomm
+    const Reply = document.createElement("button")
+    Reply.className = "reply-btn"
+    Reply.textContent = "Reply " + post.replies.length;
+
+    // reply ko save krne ke liye....(banane ke liye)
+    const replyComposer = document.createElement("div")
+    replyComposer.className = "reply-composer"
+
+    const replyInput = document.createElement("textarea")
+    replyInput.placeholder = "write your reply..."
+    replyInput.className = "reply-input"
+    replyInput.maxLength = 280;
+
+    const submitReply = document.createElement("button")
+    submitReply.className = "submit-btn"
+    submitReply.textContent = "Reply"
+
+    submitReply.addEventListener("click", async function () {
+        const replyText = replyInput.value.trim()
+        if (replyText.length === 0) {
+            return;
+        }
+        try {
+            const response = await fetch(`/api/posts/${post.id}/replies`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    replytext: replyText
+                })
+
+            })
+            const data = await response.json();
+            if (!response.ok) {
+                alert(data.message);
+                return;
+            }
+
+            const newReply = {
+                ...data,
+                createdAt: new Date(data.createdAt)
+            }
+            post.replies.push(newReply);
+            renderReply(newReply, repliesContainer)
+            Reply.textContent = "Reply " + post.replies.length;
+            viewrepliesbtn.hidden = false;
+            replyInput.value = ""
+            replyComposer.classList.remove("show");
+        }
+
+        catch (error) {
+            console.log(error);
+            alert("Something went wrong");
+
+        }
+    })
+
+    replyComposer.addEventListener("click", function (event) {
+        event.stopPropagation()
+    })
+
+
+    replyComposer.append(replyInput, submitReply)
+    Reply.addEventListener("click", function () {
+        replyComposer.classList.toggle("show");
+    })
+
+
+
+    // reply dikhane ke liye
+    const viewrepliesbtn = document.createElement("button")
+    viewrepliesbtn.className = "view-replies-btn"
+    viewrepliesbtn.textContent = "view replies"
+    if (post.replies.length === 0) {
+        viewrepliesbtn.hidden = true;
+    }
+
+
+    const repliesContainer = document.createElement("div")
+    repliesContainer.className = "replies-container"
+
+
+    viewrepliesbtn.addEventListener("click", function (event) {
+        repliesContainer.classList.toggle("show")
+        event.stopPropagation()
+        if (repliesContainer.classList.contains("show")) {
+            viewrepliesbtn.textContent = "Hide replies";
+        } else {
+            viewrepliesbtn.textContent = "View replies";
+        }
+    })
+
+
+    post.replies.forEach(function (items) {
+        renderReply(items, repliesContainer);
+    },)
+
+
+
+
+
+    //repost button 
+    const Repost = document.createElement("button")
+    Repost.className = "repost-btn"
+
+    if (post.isReposted) {
+        Repost.classList.add("reposted");
+    }
+    else {
+        Repost.classList.remove("reposted")
+    }
+
+    Repost.addEventListener("click", async function () {
+        try {
+            const response = await fetch(`/api/posts/${post.id}/repost`, {
+                method: "POST"
+            })
+            const data = await response.json();
+            if (!response.ok) {
+                alert(data.message);
+                return;
+            }
+            post.isReposted = data.isRepost
+            post.reposts = data.reposts
+            if (post.isReposted) {
+                Repost.classList.add("reposted");
+                // post.reposts++;
+            }
+            else {
+                Repost.classList.remove("reposted")
+                // post.reposts--
+            }
+            Repost.textContent = "Repost " + post.reposts
+
+        }
+
+        catch (error) {
+            console.log(error);
+            alert("Something went wrong");
+
+        }
+    })
+
+
+    Repost.textContent = "Repost " + post.reposts
+
+
+
+
+    /// like btuon
+    const Like = document.createElement("button")
+    Like.className = "like-btn"
+    if (post.isLiked) {
+        Like.classList.add("liked");
+
+    }
+    else {
+        Like.classList.remove("liked");
+
+    }
+
+
+    Like.addEventListener("click", async function () {
+
+        try {
+            const response = await fetch(`/api/posts/${post.id}/like`, {
+                method: "POST"
+            })
+            const data = await response.json();
+            if (!response.ok) {
+                alert(data.message);
+                return;
+
+            }
+            post.isLiked = data.isLiked;
+            post.likes = data.likes;
+            if (post.isLiked) {
+                Like.classList.add("liked");
+                // post.likes++;
+            }
+            else {
+                Like.classList.remove("liked");
+                // post.likes--;
+            }
+            Like.textContent = "like " + post.likes;
+        }
+        catch (error) {
+            console.log(error);
+            alert("Something went wrong");
+        }
+    })
+
+
+    Like.textContent = "like " + post.likes;
+    // VIEW
+    const View = document.createElement("span")
+    View.className = "view-count"
+    View.textContent = post.views + " views"
+
+
+    //bookmark
+    const Bookmark = document.createElement("button")
+    Bookmark.className = "bookmark-btn"
+
+    if (post.isBookmarked) {
+        Bookmark.textContent = "Bookmarked"
+        Bookmark.classList.add("bookmarked")
+    }
+    else {
+        Bookmark.classList.remove("bookmarked")
+        Bookmark.textContent = "Bookmark"
+    }
+
+
+    Bookmark.addEventListener("click", async function () {
+        try {
+            const response = await fetch(`/api/posts/${post.id}/bookmark`, {
+                method: "POST"
+            })
+            const data = await response.json();
+            if (!response.ok) {
+                alert(data.message);
+                return;
+
+            }
+            post.isBookmarked = data.isbookmarked
+            if (post.isBookmarked) {
+                Bookmark.textContent = "Bookmarked"
+                Bookmark.classList.add("bookmarked")
+            }
+            else {
+
+                Bookmark.classList.remove("bookmarked")
+                Bookmark.textContent = "Bookmark"
+            }
+            if (currenPage === "bookmarks") {
+                article.remove()
+            }
+        }
+        catch (error) {
+            console.log(error);
+            alert("Something went wrong");
+        }
+
+
+
+    })
+
+    postActions.append(Reply, Repost, Like, View, Bookmark)
+
+    postActions.addEventListener("click", function (event) {
+        event.stopPropagation();
+    })
+    // for deleting post 
+    if (currentUser.id === post.userId) {
+        const DeletPost = document.createElement("button")
+        DeletPost.className = "delete-btn"
+        DeletPost.textContent = "Delete";
+        postActions.appendChild(DeletPost)
+
+        DeletPost.addEventListener("click", async function () {
+
+            try {
+                const response = await fetch(`/api/posts/${post.id}`, {
+                    method: "DELETE"
+                })
+                const data = await response.json();
+                if (!response.ok) {
+                    alert(data.message);
+                    return;
+
+                }
+                else {
+                    posts = posts.filter(function (item) {
+                        return item.id !== post.id;
+                    })
+
+                    article.remove();
+                }
+            } catch (error) {
+                console.log(error);
+                alert("Something went wrong");
+            }
+
+        })
+    }
+
+    postContent.append(postHeader, postText, postActions, replyComposer, viewrepliesbtn, repliesContainer)
+    article.append(avatar, postContent);
+
+    if (isNew) {
+        container.prepend(article);
+    }
+    else {
+        container.append(article);
+    }
+    // for increamtnting views
+    article.addEventListener("click", function () {
+        post.views++;
+        View.textContent = post.views + " views"
+    })
+}
+
+
+
+
+function renderReply(reply, container) {
+    const replydiv = document.createElement("div")
+    replydiv.className = "reply"
+
+    const replyAvatar = document.createElement("div")
+    replyAvatar.className = "avatar"
+    replyAvatar.textContent = reply.name[0].toUpperCase()
+
+    const replyContent = document.createElement("div")
+    replyContent.className = "reply-content"
+
+    const replyName = document.createElement("span")
+    replyName.className = "name"
+    replyName.textContent = reply.name
+
+    const replyText = document.createElement("p")
+    replyText.className = "reply-text"
+    replyText.textContent = reply.text
+
+    replyContent.append(replyName, replyText)
+    replydiv.append(replyAvatar, replyContent)
+    container.append(replydiv)
+}
+
+// these for tracking back to home page
+let homePage = document.getElementById("home-link")
+homePage.addEventListener("click", function () {
+    backtohome()
+    currenPage = "home"
+    followingTab.classList.remove("active")
+    forYouTab.classList.add("active")
+    postsContainer.innerHTML = "";
+    posts.forEach(function (items) {
+        renderPost(items);
+    });
+})
+
+
+
+
+let bookmarkLink = document.getElementById("bookmark-link")
+let bookmarkedposts = []
+bookmarkLink.addEventListener("click", function () {
+    backtohome()
+    currenPage = "bookmarks"
+    bookmarkedposts = posts.filter(function (items) {
+        return items.isBookmarked === true;
+    })
+    postsContainer.innerHTML = "";
+    bookmarkedposts.forEach(function (items) {
+        renderPost(items);
+    });
+})
+
+
+//for reseting the text 
+function resetComposer() {
+    postInput.value = "";
+    charCount.textContent = "0/" + maxCharacters;
+    charCount.style.color = "grey";
+    submitPost.disabled = true;
+}
+submitPost.addEventListener("click", async function () {
+
+    const postText = postInput.value.trim();
+    try {
+        const response = await fetch("/api/posts", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                text: postText
+            })
+        })
+        const data = await response.json();
+        if (!response.ok) {
+            alert(data.message);
+            return;
+        }
+
+        console.log(data);
+        const newPost = {
+            ...data,
+            name: currentUser.name,
+            createdAt: new Date(data.createdAt),
+            isLiked: false,
+            isReposted: false,
+            isBookmarked: false
+        };
+
+        posts.unshift(newPost);
+        if (currenPage === "home" && forYouTab.classList.contains("active")) {
+            renderPost(newPost, true);
+        }
+        resetComposer();
+    } catch (error) {
+        console.log(error);
+        alert("Something went wrong");
+    }
+
+});
+
+// const newPost = {
+//     username: currentUsername,
+//     name: currentUser.name,
+//     text: postText,
+//     likes: 0,
+//     reposts: 0,
+//     isReposted: false,
+//     replies: [],
+//     views: 0,
+//     isLiked: false,
+//     isBookmarked: false,
+//     id: crypto.randomUUID(),
+//     createdAt: new Date()
+
+
+
+
+// these is for sample ppsts of differnt user
+async function toggleFollow(targetUserId) {
+    try {
+        const response = await fetch(`/api/users/${targetUserId}/follow`, {
+            method: "POST",
+        })
+        const data = await response.json();
+        if (!response.ok) {
+            alert(data.message)
+            return
+        }
+
+        if (data.isFollowing) {
+            following.unshift(targetUserId)
+        }
+        else {
+            following = following.filter(function (item) {
+                return item !== targetUserId
+            })
+        }
+        currentUser.following = following
+        const targetUser = users.find(function (user) {
+            return user.id === targetUserId;
+        });
+
+        if (targetUser) {
+            if (data.isFollowing) {
+                if (!targetUser.followers.includes(currentUser.id)) {
+                    targetUser.followers.push(currentUser.id);
+                }
+            } else {
+                targetUser.followers = targetUser.followers.filter(function (id) {
+                    return id !== currentUser.id;
+                });
+            }
+        }
+
+        return data
+    }
+    catch (error) {
+        console.log(error);
+        alert("Something went wrong");
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+async function loadUsers() {
+    try {
+        const response = await fetch("/api/users", {
+            method: "GET"
+        })
+        const data = await response.json();
+        if (!response.ok) {
+            alert(data.message)
+            return
+        }
+        users = data;
+        following = currentUser.following
+        console.log(users, following);
+    }
+
+    catch (error) {
+        console.log(error);
+        alert("Something went wrong");
+    }
+}
+
+async function loadPosts() {
+    try {
+        const response = await fetch("/api/posts", {
+            method: "GET"
+        })
+        const data = await response.json();
+        if (!response.ok) {
+            alert(data.message)
+            return
+        }
+        let backendPosts = data;
+        posts = backendPosts.map(function (item) {
+            return {
+                ...item,
+                name: item.name || item.username,
+                createdAt: new Date(item.createdAt),
+                isLiked: item.likedBy.includes(currentUser.id),
+                isReposted: item.repostedby.includes(currentUser.id),
+                isBookmarked: currentUser.bookmarks.includes(item.id)
+            }
+        })
+
+        console.log(posts);
+
+
+    }
+    catch (error) {
+        console.log(error);
+        alert("Something went wrong");
+    }
+}
+
+async function loadCurrentUser() {
+    try {
+        const response = await fetch("/api/auth/me", {
+            method: "GET"
+        })
+
+
+        if (response.status === 401) {
+            window.location.href = "login.html"
+            return
+        }
+        const data = await response.json();
+        if (!response.ok) {
+            alert(data.message)
+            return
+        }
+        currentUser = data
+        currentUsername = data.username
+
+        if (!data.name) {
+            window.location.href = "onboarding.html"
+            return
+        }
+        const sidebarName = document.querySelector(".user-info .name")
+        sidebarName.textContent = currentUser.name
+        const sidebarUserName = document.querySelector(".user-info .username")
+        sidebarUserName.textContent = "@" + currentUser.username
+        const sidebarAvatar = document.querySelector(".user-info .avatar")
+        sidebarAvatar.textContent = currentUser.name[0].toUpperCase()
+
+        const composerAvatar = document.querySelector(".composer .avatar")
+        composerAvatar.textContent = currentUser.name[0].toUpperCase()
+
+
+        selectedUser = currentUser
+        await loadUsers()
+        await loadPosts()
+        posts.forEach(function (item) {
+            renderPost(item);
+        });
+
+        console.log(data);
+    }
+    catch (error) {
+        console.log(error);
+        alert("Something went wrong");
+    }
+
+}
+
+
+
+
+loadCurrentUser()
+
+const logoutBtn = document.getElementById("logout-btn")
+
+logoutBtn.addEventListener("click", async function () {
+    try {
+        const response = await fetch("/api/auth/logout", {
+            method: "POST"
+        })
+        const data = await response.json();
+        if (response.ok) {
+            window.location.href = "login.html"
+        }
+        else {
+            alert(data.message)
+            return
+        }
+
+    }
+    catch (error) {
+        console.log(error);
+        alert("Something went wrong");
+    }
+
+})
+
+
