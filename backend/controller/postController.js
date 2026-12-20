@@ -22,6 +22,22 @@ function getPostById(req, res) {
     }
 }
 
+function incrementViews(req, res) {
+    const postID = Number(req.params.id)
+    const post = data.posts.find(function (item) {
+        return item.id === postID
+    })
+   if (!post) {
+        return res.status(404).json({
+            message: "Post not found"
+        });
+   }
+   post.views++
+   res.status(200).json(post)
+}
+
+
+
 function createPost(req, res) {
 
     // to check who made these post 
@@ -275,7 +291,7 @@ function createReply(req, res) {
         id: Date.now(),
         userId: userId,
         username: postRepliedByUser.username,
-        name:postRepliedByUser.name,
+        name: postRepliedByUser.name,
         text: replytext.trim(),
         createdAt: new Date()
     }
@@ -300,6 +316,7 @@ module.exports = {
     toggleLike,
     toggleRepost,
     toggleBookmark,
-    createReply
+    createReply,
+    incrementViews
 };
 

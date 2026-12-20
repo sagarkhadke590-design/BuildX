@@ -9,7 +9,8 @@ const {
     toggleLike,
     toggleRepost,
     toggleBookmark,
-    createReply
+    createReply,
+    incrementViews
 } = require("../controller/postController");
 
 router.get("/", getAllPosts);
@@ -20,6 +21,7 @@ router.post("/:id/like", toggleLike);
 router.post("/:id/repost", toggleRepost);
 router.post("/:id/bookmark", toggleBookmark);
 router.post("/:id/replies", createReply);
+router.post("/:id/view", incrementViews);
 
 
 module.exports = router;

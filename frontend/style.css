@@ -91,19 +91,21 @@ body {
     background-color: #d7f4f4;
 }
 
-#logout-btn{
+#logout-btn {
     background: transparent;
     border: none;
-    color:#f4212e;
+    color: #f4212e;
     cursor: pointer;
     padding: 8px 12px;
     border-radius: 20px;
     font-weight: 600;
     margin-left: auto;
 }
-#logout-btn:hover{
+
+#logout-btn:hover {
     background-color: #ffebee;
 }
+
 .avatar {
     width: 40px;
     height: 40px;
@@ -308,6 +310,7 @@ body {
     margin: 8px 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    cursor: pointer;
 }
 
 .post-actions {
@@ -517,7 +520,8 @@ body {
     border-bottom: none;
 }
 
-.profile-header {
+.profile-header,
+.thread-header {
     display: flex;
     align-items: center;
     gap: 24px;
@@ -712,6 +716,10 @@ body {
     border-bottom: 1px solid var(--divider);
 }
 
+.notification.unread {
+    background-color: #e8f5fd;
+}
+
 .notification:hover {
     background-color: var(--hover);
 }
@@ -796,4 +804,16 @@ body {
     .post-actions {
         gap: 4px;
     }
+}
+
+#thread-back-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 20px;
+    font-size: 16px;
+}
+#thread-back-btn:hover{
+    background-color: var(--hover);
 }
