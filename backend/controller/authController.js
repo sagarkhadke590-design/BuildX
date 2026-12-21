@@ -1,5 +1,7 @@
 const bcrypt = require("bcryptjs");
 const data = require("../data/mockData");
+const User = require("../models/User")
+
 
 async function signup(req, res) {
     const { username, password } = req.body || {};
@@ -18,9 +20,10 @@ async function signup(req, res) {
         })
     }
 
-    const userExist = data.users.find(function (item) {
-        return username.trim() === item.username;
+    const userExist = await User.findOne({
+        username: username.trim()
     })
+
     if (userExist) {
         return res.status(409).json({
             message: "Username already exists"
@@ -30,18 +33,10 @@ async function signup(req, res) {
     const hashedPassword = await bcrypt.hash(password, 12);
 
 
-    let newUser = {
-        id: Date.now(),
+    await User.create({
         username: username.trim(),
-        passwordHash: hashedPassword,
-        name: "",
-        bio: "",
-        followers: [],
-        following: [],
-        bookmarks: [],
-        createdAt: new Date()
-    }
-    data.users.push(newUser)
+        passwordHash: hashedPassword
+    })
     res.status(201).json({
         message: "success"
     })
@@ -137,4 +132,4 @@ function logout(req, res) {
 }
 
 
-module.exports = { signup, login, getCurrentUser,logout };
+module.exports = { signup, login, getCurrentUser, logout };

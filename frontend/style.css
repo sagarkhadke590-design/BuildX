@@ -66,7 +66,9 @@ body {
     color: #0f1419;
     font-size: 20px;
     font-weight: 500;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
     padding: 10px 16px;
     border-radius: 30px;
     transition: background-color 0.2s ease;
@@ -321,6 +323,27 @@ body {
     gap: 8px;
     margin-top: 12px;
 
+}
+
+.post-actions button,
+.view-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.post-actions svg {
+    width: 19px;
+    height: 19px;
+    stroke-width: 1.8;
+}
+
+.like-btn.liked svg {
+    fill: currentColor;
+}
+
+.bookmark-btn.bookmarked svg {
+    fill: currentColor;
 }
 
 .post-actions button {
@@ -814,6 +837,7 @@ body {
     border-radius: 20px;
     font-size: 16px;
 }
-#thread-back-btn:hover{
+
+#thread-back-btn:hover {
     background-color: var(--hover);
 }
