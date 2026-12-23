@@ -48,7 +48,6 @@ const threadPost = document.getElementById("thread-post")
 const threadReplies = document.getElementById("thread-replies")
 
 
-
 exploreLink.addEventListener("click", function () {
     homeSection.hidden = true;
     profileSection.hidden = true;
@@ -125,7 +124,9 @@ exploreSearch.addEventListener("input", async function () {
                 searchUsers.append(searchuser)
 
                 searchuser.addEventListener("click", function () {
-                    selectedUser = item
+                    selectedUser = users.find(function (user) {
+                        return user.id === item.id
+                    }) || item
                     exploreSection.hidden = true
                     profileSection.hidden = false
                     notificationsSection.hidden = true;
@@ -287,7 +288,7 @@ function renderProfile() {
     profileName.textContent = selectedUser.name
 
     const profileUsername = document.getElementById("profile-username")
-    profileUsername.textContent = "@" + selectedUser.username
+    profileUsername.textContent = "@" + (selectedUser.handle || selectedUser.username);
 
     const profileBio = document.getElementById("profile-bio")
     profileBio.textContent = selectedUser.bio
@@ -298,8 +299,19 @@ function renderProfile() {
         month: "long",
         year: "numeric"
     })
+    const headerName = document.querySelector(".profile-title h2")
+    headerName.textContent = selectedUser.name
+    const profileAvatar = document.querySelector(".profile-avatar")
+    profileAvatar.textContent = selectedUser.name[0].toUpperCase()
     editProfileBtn.hidden = selectedUser.username !== currentUser.username;
     profileFollowBtn.hidden = selectedUser.username === currentUser.username;
+
+    const followingCount = document.getElementById("following-count")
+    followingCount.textContent = selectedUser.following.length
+
+    const followerCount = document.getElementById("followers-count")
+    followerCount.textContent = selectedUser.followers.length
+
 
     if (following.includes(selectedUser.id)) {
         profileFollowBtn.textContent = "following"
@@ -628,7 +640,7 @@ function renderPost(post, isNew, container = postsContainer) {
 
         if (updatedViews !== undefined) {
             post.views = updatedViews
-            View.textContent = post.views + " views"
+            viewCount.textContent = post.views
         }
     })
 
@@ -639,7 +651,14 @@ function renderPost(post, isNew, container = postsContainer) {
     // Reply buttomm
     const Reply = document.createElement("button")
     Reply.className = "reply-btn"
-    Reply.textContent = "Reply " + post.replies.length;
+    const replyIcon = document.createElement("i")
+    replyIcon.setAttribute("data-lucide", "message-circle")
+
+    const replyCount = document.createElement("span")
+
+    Reply.append(replyIcon, replyCount)
+    Reply.setAttribute("aria-label", "Reply")
+    replyCount.textContent = post.replies.length
 
     // reply ko save krne ke liye....(banane ke liye)
     const replyComposer = document.createElement("div")
@@ -682,7 +701,7 @@ function renderPost(post, isNew, container = postsContainer) {
             }
             post.replies.push(newReply);
             renderReply(newReply, isThread ? threadReplies : repliesContainer)
-            Reply.textContent = "Reply " + post.replies.length;
+            replyCount.textContent = post.replies.length
             viewrepliesbtn.hidden = false;
             replyInput.value = ""
             replyComposer.classList.remove("show");
@@ -739,6 +758,14 @@ function renderPost(post, isNew, container = postsContainer) {
     //repost button 
     const Repost = document.createElement("button")
     Repost.className = "repost-btn"
+    const repostIcon = document.createElement("i")
+    repostIcon.setAttribute("data-lucide", "repeat-2")
+
+    const repostCount = document.createElement("span")
+
+    Repost.append(repostIcon, repostCount)
+    Repost.setAttribute("aria-label", "Repost")
+    repostCount.textContent = post.reposts
 
     if (post.isReposted) {
         Repost.classList.add("reposted");
@@ -759,6 +786,7 @@ function renderPost(post, isNew, container = postsContainer) {
             }
             post.isReposted = data.isRepost
             post.reposts = data.reposts
+            repostCount.textContent = post.reposts
             if (post.isReposted) {
                 Repost.classList.add("reposted");
                 // post.reposts++;
@@ -767,7 +795,7 @@ function renderPost(post, isNew, container = postsContainer) {
                 Repost.classList.remove("reposted")
                 // post.reposts--
             }
-            Repost.textContent = "Repost " + post.reposts
+
 
         }
 
@@ -779,7 +807,7 @@ function renderPost(post, isNew, container = postsContainer) {
     })
 
 
-    Repost.textContent = "Repost " + post.reposts
+
 
 
 
@@ -787,6 +815,14 @@ function renderPost(post, isNew, container = postsContainer) {
     /// like btuon
     const Like = document.createElement("button")
     Like.className = "like-btn"
+    const likeIcon = document.createElement("i")
+    likeIcon.setAttribute("data-lucide", "heart")
+
+    const likeCount = document.createElement("span")
+
+    Like.append(likeIcon, likeCount)
+    Like.setAttribute("aria-label", "Like")
+
     if (post.isLiked) {
         Like.classList.add("liked");
 
@@ -819,7 +855,7 @@ function renderPost(post, isNew, container = postsContainer) {
                 Like.classList.remove("liked");
                 // post.likes--;
             }
-            Like.textContent = "like " + post.likes;
+            likeCount.textContent = post.likes;
         }
         catch (error) {
             console.log(error);
@@ -828,24 +864,36 @@ function renderPost(post, isNew, container = postsContainer) {
     })
 
 
-    Like.textContent = "like " + post.likes;
+    likeCount.textContent = post.likes;
     // VIEW
     const View = document.createElement("span")
     View.className = "view-count"
-    View.textContent = post.views + " views"
+    const viewIcon = document.createElement("i")
+    viewIcon.setAttribute("data-lucide", "chart-no-axes-column")
+
+    const viewCount = document.createElement("span")
+
+    View.append(viewIcon, viewCount)
+    View.setAttribute("aria-label", "Views")
+    viewCount.textContent = post.views
 
 
     //bookmark
     const Bookmark = document.createElement("button")
     Bookmark.className = "bookmark-btn"
+    const bookmarkIcon = document.createElement("i")
+    bookmarkIcon.setAttribute("data-lucide", "bookmark")
+
+    Bookmark.append(bookmarkIcon)
+    Bookmark.setAttribute("aria-label", "Bookmark")
 
     if (post.isBookmarked) {
-        Bookmark.textContent = "Bookmarked"
+        // Bookmark.textContent = "Bookmarked"
         Bookmark.classList.add("bookmarked")
     }
     else {
         Bookmark.classList.remove("bookmarked")
-        Bookmark.textContent = "Bookmark"
+        // Bookmark.textContent = "Bookmark"
     }
 
 
@@ -862,13 +910,22 @@ function renderPost(post, isNew, container = postsContainer) {
             }
             post.isBookmarked = data.isbookmarked
             if (post.isBookmarked) {
-                Bookmark.textContent = "Bookmarked"
+                if (!currentUser.bookmarks.includes(post.id)) {
+                    currentUser.bookmarks.push(post.id)
+                }
+            } else {
+                currentUser.bookmarks = currentUser.bookmarks.filter(function (id) {
+                    return id !== post.id
+                })
+            }
+            if (post.isBookmarked) {
+                // Bookmark.textContent = "Bookmarked"
                 Bookmark.classList.add("bookmarked")
             }
             else {
 
                 Bookmark.classList.remove("bookmarked")
-                Bookmark.textContent = "Bookmark"
+                // Bookmark.textContent = "Bookmark"
             }
             if (currenPage === "bookmarks") {
                 article.remove()
@@ -892,7 +949,11 @@ function renderPost(post, isNew, container = postsContainer) {
     if (currentUser.id === post.userId) {
         const DeletPost = document.createElement("button")
         DeletPost.className = "delete-btn"
-        DeletPost.textContent = "Delete";
+        const deleteIcon = document.createElement("i")
+        deleteIcon.setAttribute("data-lucide", "trash-2")
+
+        DeletPost.append(deleteIcon)
+        DeletPost.setAttribute("aria-label", "Delete post")
         postActions.appendChild(DeletPost)
 
         DeletPost.addEventListener("click", async function () {
@@ -913,6 +974,9 @@ function renderPost(post, isNew, container = postsContainer) {
                     })
 
                     article.remove();
+                    if (isThread) {
+                        await refreshHomeFeed()
+                    }
                     await loadTrends()
                 }
             } catch (error) {
@@ -936,7 +1000,7 @@ function renderPost(post, isNew, container = postsContainer) {
     else {
         container.append(article);
     }
-
+    window.lucide?.createIcons()
 }
 
 
@@ -1367,6 +1431,16 @@ async function openThread(postId) {
     }
 
 }
-threadBackBtn.addEventListener("click", function () {
+async function refreshHomeFeed() {
+    await loadPosts()
+    postsContainer.innerHTML = ""
+
+    posts.forEach(function (item) {
+        renderPost(item)
+    })
+
     backtohome()
-})
+}
+
+threadBackBtn.addEventListener("click", refreshHomeFeed)
+window.lucide?.createIcons()

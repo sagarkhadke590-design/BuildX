@@ -10,6 +10,11 @@ const express = require("express");
 const session = require("express-session");
 const crypto = require("crypto");
 const path = require("path");
+require("dotenv").config({
+    path: path.join(__dirname, ".env")
+})
+
+const connectDB = require("./config/db")
 const app = express();
 app.use(express.json())
 
@@ -46,7 +51,13 @@ app.use(express.static(path.join(__dirname, "../frontend")));
 const PORT = 3000;
 
 
-app.listen(PORT, function () {
-    console.log("Server started on port " + PORT);
-});
+async function startServer() {
+    await connectDB()
+
+    app.listen(PORT, function () {
+        console.log("Server started on port " + PORT)
+    })
+}
+
+startServer()
 
