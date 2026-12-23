@@ -1,135 +1,148 @@
-const bcrypt = require("bcryptjs");
-const data = require("../data/mockData");
+const bcrypt = require("bcryptjs")
 const User = require("../models/User")
 
-
-async function signup(req, res) {
-    const { username, password } = req.body || {};
-
-    if (typeof username !== "string" ||
-        typeof password !== "string"
-    ) {
-        return res.status(400).json({
-            message: "not defined"
-        })
-    }
-    if (username.trim().length === 0 ||
-        password.trim().length === 0) {
-        return res.status(400).json({
-            message: "Username and password are required"
-        })
-    }
-
-    const userExist = await User.findOne({
-        username: username.trim()
-    })
-
-    if (userExist) {
-        return res.status(409).json({
-            message: "Username already exists"
-        });
-
-    }
-    const hashedPassword = await bcrypt.hash(password, 12);
-
-
-    await User.create({
-        username: username.trim(),
-        passwordHash: hashedPassword
-    })
-    res.status(201).json({
-        message: "success"
-    })
+// username and password ko validate krne ke lie
+function validInput(username, password) {
+    return typeof username === "string" && username.trim() !== "" &&
+        typeof password === "string" && password.trim() !== ""
 }
 
-async function login(req, res) {
-    const { username, password } = req.body || {};
+//yeah for  Removing password hash before sending user information
+function publicUser(user) {
+    const { passwordHash, ...profile } = user.toObject({
+        virtuals: true
+    })
 
-    // Remaining logic
-    if (typeof username !== "string" ||
-        typeof password !== "string"
-    ) {
-        return res.status(400).json({
-            message: "not defined"
-        })
-    }
-    if (username.trim().length === 0 ||
-        password.trim().length === 0) {
+    return profile
+}
+
+// Signup
+async function signup(req, res) {
+    const { username, password } = req.body || {}
+
+    if (!validInput(username, password)) {
         return res.status(400).json({
             message: "Username and password are required"
         })
     }
-    const loginUser = data.users.find(function (item) {
-        return item.username === username.trim();
-    })
-    if (!loginUser || !loginUser.passwordHash) {
-        return res.status(401).json({
-            message: "Invalid username or password"
-        });
-    }
-    const isMatch = await bcrypt.compare(
-        password,
-        loginUser.passwordHash
-    );
-    if (!isMatch) {
 
-        return res.status(401).json({
-            message: " Invalid Username or Password"
+    try {
+        const passwordHash = await bcrypt.hash(password, 12)
+
+        await User.create({
+            username: username.trim(),
+            passwordHash
         })
-    }
 
+        return res.status(201).json({
+            message: "Signup successful"
+        })
 
-    req.session.regenerate(function (err) {
-        if (err) {
-            return res.status(500).json({
-                message: "Session creation failed"
-            });
+    } catch (error) {
+
+        // agar koi signuo krrr raha hee and agar uska username same heee ti yeah condition see same username nhi daal payega 
+        if (error.code === 11000) {
+            return res.status(409).json({
+                message: "Username already exists"
+            })
         }
 
-        req.session.userId = loginUser.id;
-
-        const { passwordHash, ...publicUser } = loginUser;
-
-        return res.status(200).json(publicUser);
-    });
-}
-
-
-
-
-function getCurrentUser(req, res) {
-    const userId = req.session.userId
-
-    const currentuser = data.users.find(function (item) {
-        return userId === item.id;
-    })
-
-    if (!currentuser) {
-        return res.status(401).json({
-            message: "user missing"
+        return res.status(500).json({
+            message: "Signup failed"
         })
     }
-    const { passwordHash, ...publicUser } = currentuser;
-    return res.status(200).json(publicUser);
-
 }
 
+// Login
+async function login(req, res) {
+    const { username, password } = req.body || {}
 
+    if (!validInput(username, password)) {
+        return res.status(400).json({
+            message: "Username and password are required"
+        })
+    }
+
+    try {
+        const user = await User.findOne({
+            username: username.trim()
+        })
+
+        if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+            return res.status(401).json({
+                message: "Invalid username or password"
+            })
+        }
+
+        const profile = publicUser(user)
+
+        req.session.regenerate(function (err) {
+            if (err) {
+                return res.status(500).json({
+                    message: "Session creation failed"
+                })
+            }
+
+            req.session.userId = user.id
+
+            return res.status(200).json(profile)
+        })
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Login failed"
+        })
+    }
+}
+
+// joo current user select kiya hamne usse select krne ke liye
+async function getCurrentUser(req, res) {
+    const userId = req.session.userId
+
+    if (!userId) {
+        return res.status(401).json({
+            message: "Please log in"
+        })
+    }
+
+    try {
+        const user = await User.findById(userId)
+
+        if (!user) {
+            return res.status(401).json({
+                message: "User not found"
+            })
+        }
+
+        return res.status(200).json(publicUser(user))
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Could not load user"
+        })
+    }
+}
+
+// current user ko Logout krne ke liye fucntion 
 function logout(req, res) {
     req.session.destroy(function (err) {
         if (err) {
             return res.status(500).json({
                 message: "Logout failed"
-            });
+            })
         }
 
-        res.clearCookie("connect.sid");
+        res.clearCookie("connect.sid")
 
         return res.status(200).json({
             message: "Logout successful"
-        });
-    });
+        })
+    })
 }
 
-
-module.exports = { signup, login, getCurrentUser, logout };
+module.exports = {
+    signup,
+    login,
+    getCurrentUser,
+    logout
+}

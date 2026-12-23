@@ -288,7 +288,7 @@ function renderProfile() {
     profileName.textContent = selectedUser.name
 
     const profileUsername = document.getElementById("profile-username")
-    profileUsername.textContent = "@" + selectedUser.username
+    profileUsername.textContent = "@" + (selectedUser.handle || selectedUser.username);
 
     const profileBio = document.getElementById("profile-bio")
     profileBio.textContent = selectedUser.bio

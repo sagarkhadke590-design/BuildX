@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const mongoose = require("mongoose")
 
 const {
     getAllPosts,
@@ -12,6 +13,17 @@ const {
     createReply,
     incrementViews
 } = require("../controller/postController");
+
+router.param("id", function (req, res, next, id) {
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        return res.status(400).json({
+            message: "Invalid post ID"
+        })
+    }
+
+    next()
+})
+
 
 router.get("/", getAllPosts);
 router.get("/:id", getPostById);
