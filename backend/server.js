@@ -9,6 +9,7 @@
 const express = require("express");
 const session = require("express-session");
 const crypto = require("crypto");
+const { MongoStore } = require("connect-mongo")
 const path = require("path");
 require("dotenv").config({
     path: path.join(__dirname, ".env")
@@ -16,15 +17,21 @@ require("dotenv").config({
 
 const connectDB = require("./config/db")
 const app = express();
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1)
+}
 app.use(express.json())
 
 app.use(session({
+    store: MongoStore.create({
+        mongoUrl: process.env.MONGODB_URI
+    }),
     secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex"),
     resave: false,
     saveUninitialized: false,
     cookie: {
         httpOnly: true,
-        secure: false,
+        secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         maxAge: 24 * 60 * 60 * 1000 // totsl 1 day 
     }
@@ -51,7 +58,7 @@ app.use("/api/notifications", notificationsRoutes);
 
 app.use(express.static(path.join(__dirname, "../frontend")));
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 
 async function startServer() {
