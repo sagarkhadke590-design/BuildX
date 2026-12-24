@@ -109,7 +109,7 @@ body {
     border: none;
     color: #f4212e;
     cursor: pointer;
-    padding: 8px ;
+    padding: 8px;
     flex-shrink: 0;
     border-radius: 20px;
     font-weight: 600;
@@ -480,6 +480,8 @@ body {
 }
 
 .right-sidebar {
+    height: 100vh;
+    overflow-y: auto;
     min-width: 0;
     position: sticky;
     top: 0;
