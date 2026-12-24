@@ -35,6 +35,7 @@ const exploreSearch = document.getElementById("explore-search")
 const searchUsers = document.getElementById("search-users")
 const searchPosts = document.getElementById("search-posts")
 const trendsList = document.querySelector(".trends-list")
+const sidebarSearch = document.getElementById("search-input")
 // for notifications
 const notificationsLink = document.getElementById("notifications-link");
 const notificationsSection = document.getElementById("notifications-page");
@@ -58,6 +59,22 @@ exploreLink.addEventListener("click", function () {
     currenPage = "explore";
     exploreSearch.focus();
 });
+
+sidebarSearch.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+        const query = sidebarSearch.value.trim()
+
+        if (!query) {
+            return
+        }
+
+        exploreLink.click()
+        exploreSearch.value = query
+        exploreSearch.dispatchEvent(new Event("input"))
+        sidebarSearch.value = ""
+    }
+})
+
 
 exploreSearch.addEventListener("input", async function () {
     const query = exploreSearch.value.trim().toLowerCase();
@@ -110,7 +127,7 @@ exploreSearch.addEventListener("input", async function () {
 
                 const useravatar = document.createElement("div")
                 useravatar.className = "avatar"
-                useravatar.textContent = item.name[0].toUpperCase()
+                useravatar.textContent = (item.name || item.username)[0].toUpperCase()
                 const searchUserInfo = document.createElement("div")
                 searchUserInfo.className = "search-user-info"
                 const searchname = document.createElement("span")
@@ -302,7 +319,7 @@ function renderProfile() {
     const headerName = document.querySelector(".profile-title h2")
     headerName.textContent = selectedUser.name
     const profileAvatar = document.querySelector(".profile-avatar")
-    profileAvatar.textContent = selectedUser.name[0].toUpperCase()
+    profileAvatar.textContent =(selectedUser.name || selectedUser.username)[0].toUpperCase()
     editProfileBtn.hidden = selectedUser.username !== currentUser.username;
     profileFollowBtn.hidden = selectedUser.username === currentUser.username;
 
@@ -486,23 +503,44 @@ let posts = [];
 
 // for showing posts of which peole we follow
 
-function renderFollowingFeed() {
-    const followingPosts = posts.filter(function (post) {
-        return following.includes(post.userId);
-    })
+async function renderFollowingFeed() {
+    try {
+        const response = await fetch("/api/posts/feed?tab=following")
+        const data = await response.json()
 
-    if (followingPosts.length > 0) {
+        if (!response.ok) {
+            alert(data.message)
+            return
+        }
 
-        postsContainer.innerHTML = ""
-        followingPosts.forEach(function (items) {
-            renderPost(items)
+        const followingPosts = data.map(function (item) {
+            return {
+                ...item,
+                createdAt: new Date(item.createdAt),
+                isLiked: item.likedBy.includes(currentUser.id),
+                isReposted: item.repostedby.includes(currentUser.id),
+                isBookmarked: currentUser.bookmarks.includes(item.id)
+            }
         })
-    }
-    else if (following.length === 0) {
-        postsContainer.textContent = "You aren't following anyone yet. "
-    }
-    else {
-        postsContainer.textContent = "No posts from people you follow yet. "
+        if (!followingTab.classList.contains("active")) {
+            return
+        }
+        if (followingPosts.length > 0) {
+
+            postsContainer.innerHTML = ""
+            followingPosts.forEach(function (items) {
+                renderPost(items)
+            })
+        }
+        else if (following.length === 0) {
+            postsContainer.textContent = "You aren't following anyone yet. "
+        }
+        else {
+            postsContainer.textContent = "No posts from people you follow yet. "
+        }
+    } catch (error) {
+        console.log(error)
+        alert("Failed to load following feed")
     }
 }
 
@@ -516,10 +554,14 @@ followingTab.addEventListener("click", function () {
 
 
 // for you tab 
-forYouTab.addEventListener("click", function () {
+forYouTab.addEventListener("click", async function () {
     currenPage = "home";
     followingTab.classList.remove("active")
     forYouTab.classList.add("active")
+    await loadPosts()
+    if (!forYouTab.classList.contains("active")) {
+        return
+    }
     postsContainer.innerHTML = ""
     posts.forEach(function (items) {
         renderPost(items)
@@ -1207,7 +1249,7 @@ async function loadUsers() {
 
 async function loadPosts() {
     try {
-        const response = await fetch("/api/posts", {
+        const response = await fetch("/api/posts/feed?tab=foryou", {
             method: "GET"
         })
         const data = await response.json();
@@ -1444,3 +1486,28 @@ async function refreshHomeFeed() {
 
 threadBackBtn.addEventListener("click", refreshHomeFeed)
 window.lucide?.createIcons()
+const mobileLinks = document.querySelectorAll(".mobile-nav a")
+
+mobileLinks.forEach(function (link) {
+    link.addEventListener("click", function (event) {
+        event.preventDefault()
+
+        mobileLinks.forEach(function (item) {
+            item.classList.remove("active")
+        })
+
+        link.classList.add("active")
+
+        const page = link.getAttribute("href")
+
+        if (page === "#home") {
+            homePage.click()
+        } else if (page === "#explore") {
+            exploreLink.click()
+        } else if (page === "#notifications") {
+            notificationsLink.click()
+        } else if (page === "#profile") {
+            profileLink.click()
+        }
+    })
+})

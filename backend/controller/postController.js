@@ -33,7 +33,29 @@ async function getReplies(postId) {
 }
 async function getAllPosts(req, res) {
     try {
-        const posts = await Post.find({ parentPostId: null }).populate("userId", "name username handle").sort({ createdAt: -1 })
+        const tab = req.query.tab
+
+        const filter = {
+            parentPostId: null
+        }
+
+        if (tab === "following") {
+            const currentUser = await User.findById(req.session.userId)
+
+            if (!currentUser) {
+                return res.status(401).json({
+                    message: "Please login first"
+                })
+            }
+
+            filter.userId = {
+                $in: currentUser.following
+            }
+        }
+
+        const posts = await Post.find(filter)
+            .populate("userId", "name username handle")
+            .sort({ createdAt: -1 })
         const formattedPosts = posts.map(formatPost)
 
         const replies = await Post.find({

@@ -26,6 +26,7 @@ router.param("id", function (req, res, next, id) {
 
 
 router.get("/", getAllPosts);
+router.get("/feed", getAllPosts)
 router.get("/:id", getPostById);
 router.post("/", createPost);
 router.delete("/:id", deletePost);
@@ -33,6 +34,7 @@ router.post("/:id/like", toggleLike);
 router.post("/:id/repost", toggleRepost);
 router.post("/:id/bookmark", toggleBookmark);
 router.post("/:id/replies", createReply);
+router.post("/:id/reply", createReply);
 router.post("/:id/view", incrementViews);
 
 

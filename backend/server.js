@@ -43,6 +43,9 @@ app.use("/api/auth", authRoutes);
 const searchRoutes = require("./Routes/searchRoutes");
 app.use("/api/search", searchRoutes);
 
+const { getTrends } = require("./controller/searchController")
+app.get("/api/trends", getTrends)
+
 const notificationsRoutes = require("./Routes/notificationsRoutes");
 app.use("/api/notifications", notificationsRoutes);
 
